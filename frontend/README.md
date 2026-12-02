@@ -8,6 +8,23 @@ Java 21 백엔드를 먼저 실행하고, Node.js 24 이상에서 `frontend/star
 
 개발 서버는 `/api`를 `http://127.0.0.1:8080`으로 전달합니다. 다른 서버는 Vite 실행 전에 `LABFLOW_BACKEND_URL`을 지정하세요. 운영 배포에서도 동일 출처의 `/api` 경로를 백엔드로 전달해야 합니다. 회원가입 메일에는 백엔드의 메일 설정이 필요합니다. 키 목록·세션 확인·Run 요약 API를 추가했으므로 최신 백엔드를 함께 실행해야 합니다.
 
+## Vercel 배포
+
+모노레포의 Vercel 프로젝트 Root Directory를 `frontend`로 지정합니다. Framework는 Vite,
+Build Command는 `npm run build`, Output Directory는 `dist`, Node.js는 24.x를 사용합니다.
+CLI에서는 `frontend` 디렉터리에서 `vercel --prod`를 실행합니다.
+
+`vercel.json`의 rewrite와 `api/proxy.mjs`가 `/api/v1/` 요청을 기존 HTTPS 백엔드로 전달합니다.
+Vercel의 서버 환경 변수 `LABFLOW_BACKEND_URL`에 백엔드의 실제 외부 HTTPS 주소를
+설정합니다. 이 값에 `/api/v1`을 붙이지 않습니다. Cloudflare 임시 터널을 사용하는
+서버는 터널이 재시작되어 주소가 바뀌면 이 환경 변수를 갱신하고 다시 배포합니다.
+인증 쿠키와 CSRF 헤더를 보존하고 API 응답은 캐시하지 않습니다.
+브라우저는 Vercel 도메인의 동일 출처 API를 사용하므로 기존 서버의 CORS나 쿠키 정책을
+변경할 필요가 없습니다. Python SDK의 서버 주소는 기존 백엔드를 계속 사용합니다.
+
+Vercel Function의 요청 크기 제한 때문에 SDK의 대용량 파일 업로드는 기존 백엔드로
+직접 전송합니다. 웹의 결과 파일 다운로드는 스트리밍으로 전달합니다.
+
 ## 연결한 기능
 
 | 화면 | 실제 API / 동작 |

@@ -155,3 +155,6 @@ compose.override.yml
 
 # Local external-access binaries, logs, and process state
 /.external-access/
+
+# Local presentation files
+/presentation/

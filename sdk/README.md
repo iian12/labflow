@@ -276,3 +276,21 @@ with labflow.Client() as client:
 ```
 
 다운로드 경로의 상위 디렉터리는 미리 생성하세요. SDK는 임시 파일에 내려받고 SHA-256을 확인한 후 대상 파일을 교체합니다. 같은 파일을 다시 전송할 때 같은 `idempotency_key`를 지정하면 기존 Artifact ID를 돌려받습니다.
+
+### 시연용 실제 실험 10개
+
+`examples/train_demo_batch.py`는 CPU `SGDClassifier` 10개를 서로 다른 학습률·배치 크기·정규화 설정으로 실행합니다.
+같은 digits 학습/검증/테스트 분할을 사용하며, 전처리는 학습 데이터에만 맞추고 테스트 평가는 마지막에 한 번 수행합니다.
+작은 모델의 시연 시간을 확보하기 위해 기본 31 epoch를 10초 간격으로 진행합니다. 지표는 실제 예측으로 계산하며 경과 시간도 실제 시계를 사용합니다.
+
+```powershell
+# 저장소 루트에서 실행. LABFLOW_BASE_URL은 실제 접근 가능한 HTTPS 백엔드 주소입니다.
+& .\sdk\.venv\Scripts\python.exe .\sdk\examples\train_demo_batch.py `
+  --base-url $env:LABFLOW_BASE_URL --project-id '<프로젝트 ID>' `
+  --output .\artifacts\demo-digits --duration 300 --epochs 31
+```
+
+`LABFLOW_API_KEY`가 없으면 숨김 입력으로 키를 받습니다. 지정한 프로젝트 ID와 키의 소속이 다르면 중단합니다.
+Run마다 학습 지표 5종, 최종 테스트 지표 2종, 진행 로그, CPU/RAM·선택 GPU 지표, 분류 보고서·혼동 행렬·예측 샘플을 기록합니다.
+모델 NPZ, 예측 CSV, 분류 보고서, 학습 이력 JSON을 업로드하고 다시 다운로드해 SHA-256 일치를 확인합니다.
+로컬 `manifest.json`에 Run ID·종료 상태·실제 소요 시간·테스트 정확도와 파일 ID를 보관하며 API 키는 저장하지 않습니다.

@@ -1,0 +1,7 @@
+.idea/
+.vercel/
+node_modules/
+dist/
+test-results/
+.env*
+*.log
